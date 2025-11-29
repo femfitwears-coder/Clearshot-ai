@@ -1,37 +1,37 @@
-import { type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
+export interface UserCredits {
+  id: string;
+  visitorId: string;
+  credits: number;
+}
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getCredits(visitorId: string): Promise<number>;
+  setCredits(visitorId: string, credits: number): Promise<void>;
+  useCredit(visitorId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private credits: Map<string, number>;
 
   constructor() {
-    this.users = new Map();
+    this.credits = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getCredits(visitorId: string): Promise<number> {
+    return this.credits.get(visitorId) ?? 0;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async setCredits(visitorId: string, credits: number): Promise<void> {
+    this.credits.set(visitorId, credits);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async useCredit(visitorId: string): Promise<boolean> {
+    const current = await this.getCredits(visitorId);
+    if (current <= 0) return false;
+    await this.setCredits(visitorId, current - 1);
+    return true;
   }
 }
 
