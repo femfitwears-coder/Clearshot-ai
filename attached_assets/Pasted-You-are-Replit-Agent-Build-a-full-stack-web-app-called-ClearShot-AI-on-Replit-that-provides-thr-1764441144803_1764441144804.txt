@@ -1,0 +1,80 @@
+You are Replit Agent. Build a full-stack web app called **ClearShot AI** on Replit that provides three image tools: Remove Background, Remove Objects, Enhance Photo. The project must be ready to run on Replit (dev & deploy) and use Replit Secrets for API keys—do NOT expose keys in client code.
+
+Requirements & behavior:
+1. Stack
+   - Frontend: React with Vite + Tailwind CSS (mobile-first)
+   - Backend: Node + Express (single server) or Vite proxy to Express
+   - File structure: /client (React) and /server (Express) in mono-repo
+   - Run command: single `run` that starts server and client concurrently, or a simple script to start server that serves built frontend in production.
+
+2. Replit specifics
+   - Use `process.env.PORT || 3000` for server port.
+   - Use Replit Secrets for API keys. The secret name must be `CLEARSHOT_BG_API_KEY`.
+   - Add a README with instructions to set the secret under Replit → Secrets (show exact key name to set).
+   - If useful, add optional instructions for Replit DB usage for user credits/history (but keep it optional).
+
+3. Functionality
+   - Home page: 3 cards for each tool (Remove Background, Remove Object, Enhance Photo).
+   - Upload UI:
+     - Drag & drop + file picker (jpg/png/webp).
+     - Client-side preview and a before/after slider.
+     - Show progress spinner and percentage.
+   - Backend API routes (proxy behavior):
+     - POST /api/remove-bg
+     - POST /api/remove-object
+     - POST /api/enhance
+   - Each route must:
+     - Accept multipart/form-data (image file + parameters).
+     - Forward the request to the external image-processing provider (BG removal provider) while attaching the API key read from `process.env.CLEARSHOT_BG_API_KEY`.
+     - Return the processed image URL or binary back to client.
+     - NOT expose the API key to client.
+
+4. Server example pseudocode (provide working Node/Express snippet)
+   - Include code to receive `multipart/form-data` (use multer or busboy), build a FormData request, forward to external API with header `Authorization: Bearer ${process.env.CLEARSHOT_BG_API_KEY}`, stream the response back to the client.
+   - Save files temporarily in `/tmp` or memory and delete after processing.
+   - Example: `fetch("https://api-bg.example/remove", { method: "POST", headers:{ Authorization: `Bearer ${process.env.CLEARSHOT_BG_API_KEY}` }, body: forwardedFormData })`.
+
+5. Security & limits
+   - Validate image types and file size (max 25MB).
+   - Rate-limit endpoint (basic in-memory throttle).
+   - Do not store API keys or images in repo. Mention delete policy in README (auto-delete after 24 hours).
+
+6. Monetization features (minimal MVP)
+   - Free web-quality downloads for everyone.
+   - HD download button that shows a mock paywall: “HD Download requires credits”.
+   - Implement simple credits logic stored in Replit DB (optional) or localStorage with a server endpoint to check credits; leave payment integration as TODO (include Stripe notes).
+   - Add placeholders for Google AdSense ad slots on the tool/result pages.
+
+7. UX/design
+   - Clean white UI, pastel accent (use #6C8CF5 as primary).
+   - Rounded upload card, before/after slider, download buttons, sample images carousel.
+   - Mobile responsive and accessible (alt tags, labels).
+   - Provide sample SVG logo (text + icon).
+
+8. Dev & deploy files
+   - `package.json` with dev scripts:
+     - `dev` to run server + client
+     - `start` to run server (serves built client)
+     - `build` to build client
+   - `replit.nix` or instructions so Replit runs `npm run dev` by default.
+   - Provide `.replit` file sample to run the start/dev command on Replit.
+
+9. README (complete)
+   - How to set Replit Secret `CLEARSHOT_BG_API_KEY`.
+   - How to run locally and on Replit.
+   - Example curl to test /api/remove-bg.
+   - How to replace external provider endpoint with the user's own provider.
+   - How to deploy / set secrets for production.
+
+10. Deliverables for me (the user)
+    - Fully working repo scaffold on Replit with both client and server.
+    - Example working /api/remove-bg route that uses `process.env.CLEARSHOT_BG_API_KEY` to forward to an example external API (use `https://api-bg.example/v1/remove` as placeholder).
+    - Small test page that lets me paste an image URL and call `/api/remove-bg` to verify.
+    - Unit-test or simple integration test for the /api/remove-bg route (Jest or simple node script).
+    - README containing instructions to set the Replit Secret and run app.
+
+Implementation details you must include in the project code (exact snippets):
+- Server proxy example (Express + multer) — fully working:
+  - Receive file, create `FormData`, append file buffer, call external provider with `Authorization: Bearer ${process.env.CLEARSHOT_BG_API_KEY}`, pipe response back to client as image.
+- Client example for upload: use fetch to post to `/api/remove-bg` and then show returned binary as `blob` -> URL.createObjectURL and display in `img`.
+- `.replit` file example:
